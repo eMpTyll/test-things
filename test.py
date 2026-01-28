@@ -1,13 +1,15 @@
 import pendulum
+import yaml
 from airflow import DAG
 from airflow.providers.cncf.kubernetes.operators.spark_kubernetes import SparkKubernetesOperator
 
+# Biến này là Dictionary
 spark_app_yaml = {
     "apiVersion": "sparkoperator.k8s.io/v1beta2",
     "kind": "SparkApplication",
     "metadata": {
         "name": "airflow-spark-pi",
-        "namespace": "spark"  # Namespace chứa Job
+        "namespace": "airflow"
     },
     "spec": {
         "type": "Scala",
@@ -44,8 +46,9 @@ with DAG(
 
     submit_job = SparkKubernetesOperator(
         task_id='submit_spark_pi',
-        namespace='spark',
-        application_file=spark_app_yaml,
+        namespace='airflow',
+        application_file=yaml.safe_dump(spark_app_yaml), 
+        # ----------------------------------------------------
         kubernetes_conn_id='kubernetes_default',
         do_xcom_push=True
     )
