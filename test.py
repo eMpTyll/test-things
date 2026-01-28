@@ -48,9 +48,8 @@ with DAG(
         task_id='submit_spark_pi',
         namespace='airflow',
         application_file=yaml.safe_dump(spark_app_yaml), 
-        # ----------------------------------------------------
         kubernetes_conn_id='kubernetes_default',
-        do_xcom_push=True
+        do_xcom_push=False
     )
 
     submit_job
